@@ -1,8 +1,12 @@
 (function(){'use strict';
+/* a : année de formation. Pour ajouter un module : une ligne ici, son fichier , ses calculs dans gen.js et son dessin dans wave(). */
 var MODS=[
-{id:'M201',name:'Logique combinatoire',nc:17,tp:10},{id:'M202',name:'Logique séquentielle',nc:17,tp:12},
-{id:'M209',name:'Commande électronique de moteurs',nc:19,tp:16},{id:'M210',name:'Instrumentation industrielle',nc:20,tp:16}];
-var VER='2.1',DRIVE='https://drive.google.com/drive/folders/1uflqxLZwnqUuxkUiE5Va5dfmPNRSXDlC?usp=sharing';
+{id:'M104',a:1,name:'Analyse de circuits à courant continu',nc:23,tp:17},
+{id:'M105',a:1,name:'Analyse de circuits à courant alternatif',nc:26,tp:20},
+{id:'M201',a:2,name:'Logique combinatoire',nc:17,tp:10},{id:'M202',a:2,name:'Logique séquentielle',nc:17,tp:12},
+{id:'M209',a:2,name:'Commande électronique de moteurs',nc:19,tp:16},{id:'M210',a:2,name:'Instrumentation industrielle',nc:20,tp:16}];
+var YEARS=[[1,'1ère année'],[2,'2e année']];
+var VER='3.0',DRIVE='https://drive.google.com/drive/folders/1uflqxLZwnqUuxkUiE5Va5dfmPNRSXDlC?usp=sharing';
 window.D={};
 var $=function(i){return document.getElementById(i);},V=$('v'),BAR=$('bar'),OV=$('ov');
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -23,8 +27,10 @@ function pc(a,b){return b?Math.round(100*a/b):0;}
 /* --- icônes --- */
 var IC={back:'<path d="M15 5l-7 7 7 7"/>',find:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
 function ic(n){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';}
-function head(t,s,home){document.title=home?'ELKHALIDI ESA2A':t+(s?', '+s:'')+' | ELKHALIDI ESA2A';BAR.innerHTML=(home?'':'<button data-go="back" aria-label="Retour">'+ic('back')+'</button>')+'<div class="ti"><b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+'</div><button data-go="#/rech" aria-label="Rechercher">'+ic('find')+'</button><button data-go="#/profil" aria-label="Réglages">'+ic('gear')+'</button>';}
+function head(t,s,home){document.title=home?'ELKHALIDI ESA':t+(s?', '+s:'')+' | ELKHALIDI ESA';BAR.innerHTML=(home?'':'<button data-go="back" aria-label="Retour">'+ic('back')+'</button>')+'<div class="ti"><b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+'</div><button data-go="#/rech" aria-label="Rechercher">'+ic('find')+'</button><button data-go="#/profil" aria-label="Réglages">'+ic('gear')+'</button>';}
 function wave(id){var p='';
+ if(id==='M104'){p='<path d="M0 16H24l5-9 9 18 9-18 9 18 9-18 9 18 5-9H150l5-9 9 18 9-18 9 18 9-18 9 18 5-9H300M112 16V50M252 16V50"/><path d="M0 50';for(var x=1;x<=60;x++)p+='L'+(x*5)+' '+(50-26*(1-Math.exp(-x/11))).toFixed(1);p+='" stroke="#c2571a" stroke-width="2.4"/>';}
+ if(id==='M105'){for(var c=0;c<3;c++){p+='<path d="M0 '+(29-20*Math.sin(-c*2*Math.PI/3)).toFixed(1);for(x=1;x<=75;x++)p+='L'+(x*4)+' '+(29-20*Math.sin(x/75*5*Math.PI-c*2*Math.PI/3)).toFixed(1);p+='"'+(c?'':' stroke="#c2571a" stroke-width="2.4"')+'/>';}}
  if(id==='M201')p='<path d="M20 22h60M20 38h60M126 30h50M176 22v24h22a12 12 0 0 0 0-24zM210 34h40M20 50h130v-8h26"/><path d="M80 16v28h24a14 14 0 0 0 0-28zM118 30h10"/>';
  if(id==='M202'){p='<path d="M0 26';for(var i=0;i<10;i++)p+='h15V8h15v18';p+='"/><path d="M0 50h15V36h60v14h60V36h60v14h60V36h45"/>';}
  if(id==='M209'){p='<path d="M0 30';for(i=0;i<24;i++){var w=Math.sin((i+.5)/24*4*Math.PI),h=Math.abs(w)*10.5,g=(12.5-h)/2,y=w>0?10:50;p+='h'+g.toFixed(1)+'V'+y+'h'+h.toFixed(1)+'V30h'+g.toFixed(1);}p+='"/><path d="M0 30';for(i=1;i<=60;i++)p+='L'+(i*5)+' '+(30-20*Math.sin(i/60*4*Math.PI)).toFixed(1);p+='" stroke="#c2571a" stroke-width="2.4"/>';}
@@ -38,11 +44,11 @@ function prog(m){var n=0,q=0;for(var i=0;i<m.nc;i++){if(READ[m.id+'.'+i])n++;if(
 function solBlock(h){return'<button class="btn c" data-sol aria-expanded="false">Voir la correction</button><div class="sol" hidden><p class="bt"><b>Correction</b></p>'+h+'</div>';}
 function saveRes(r){HIST.unshift(r);HIST=HIST.slice(0,300);set('hist',HIST);}
 /* --- pages --- */
-function pHome(){head('ELKHALIDI ESA2A','Filière ESA, 2e année',true);
- var h='<div class="hero"><img class="lg" src="logo.svg" alt="ELKHALIDI ESA2A"><div><h1>Cours, TP, exercices et quiz</h1><p>Quatre modules de la filière ESA, avec les corrections.</p></div></div>'+WEB.block();
- h+='<div class="mods">';
- MODS.forEach(function(m){var g=prog(m);h+='<button class="mod" data-go="#/m/'+m.id+'">'+wave(m.id)+'<span class="in"><span class="co">'+m.id+'</span><span class="na">'+m.name+'</span><span class="pg"><i style="width:'+g.p+'%"></i></span><span class="sm">'+g.n+' / '+m.nc+' chapitres lus, '+g.q+' / '+m.nc+' quiz faits</span></span></button>';});
- h+='</div><a class="btn l" href="'+DRIVE+'" target="_blank" rel="noopener">Documents à télécharger<small>Cours, examens de fin de formation, livres. S’ouvre dans Google Drive, connexion Internet nécessaire.</small></a><button class="btn" data-go="#/res">Mes résultats</button><button class="btn" data-go="#/apropos">À propos</button>';show(h);V.className='home';}
+function pHome(){head('ELKHALIDI ESA','Filière ESA, 1ère et 2e année',true);
+ var h='<div class="hero"><img class="lg" src="logo.svg" alt="ELKHALIDI ESA"><div><h1>Cours, TP, exercices et quiz</h1><p>Les modules de 1ère et de 2e année de la filière ESA, avec les corrections.</p></div></div>'+WEB.block();
+ YEARS.forEach(function(y){h+='<h2 class="sec yr">'+y[1]+'</h2><div class="mods">';
+ MODS.forEach(function(m){if(m.a!==y[0])return;var g=prog(m);h+='<button class="mod" data-go="#/m/'+m.id+'">'+wave(m.id)+'<span class="in"><span class="co">'+m.id+'</span><span class="na">'+m.name+'</span><span class="pg"><i style="width:'+g.p+'%"></i></span><span class="sm">'+g.n+' / '+m.nc+' chapitres lus, '+g.q+' / '+m.nc+' quiz faits</span></span></button>';});
+ h+='</div>';});h+='<h2 class="sec">Ressources</h2><a class="btn l" href="'+DRIVE+'" target="_blank" rel="noopener">Documents à télécharger<small>Cours, examens de fin de formation, livres. S’ouvre dans Google Drive, connexion Internet nécessaire.</small></a><button class="btn" data-go="#/res">Mes résultats</button><button class="btn" data-go="#/apropos">À propos</button>';show(h);V.className='home';}
 function pMod(id){load(id,function(d){var m=mod(id);head(id,m.name);
  var h='<h2 class="sec" style="margin-top:0">Cours par chapitres</h2><div class="list">';
  d.ch.forEach(function(c,i){if(!c.n)return;var k=id+'.'+i,b=BEST[k];
@@ -114,14 +120,14 @@ function pProfil(){head('Réglages');
  show('<h2 class="sec" style="margin-top:0">Affichage</h2><div class="row"><button class="btn" data-act="moins">Texte plus petit</button><button class="btn" data-act="plus">Texte plus grand</button></div><button class="btn" data-act="dark">'+(SET.dark?'Passer en mode clair':'Passer en mode sombre')+'</button><button class="btn" data-go="#/res">Mes résultats</button><button class="btn" data-go="#/apropos">À propos</button>');
  var disp=function(f){return function(){f();set('regl',SET);applySet();if(f.r)pProfil();};};var dk=function(){SET.dark=!SET.dark;};dk.r=1;
  acts={moins:disp(function(){SET.fs=Math.max(13,SET.fs-1);}),plus:disp(function(){SET.fs=Math.min(24,SET.fs+1);}),dark:disp(dk)};}
-function pApropos(){head('À propos');show('<div class="co"><img class="lga" src="logo-carre.svg" alt=""><h1>ELKHALIDI ESA2A</h1><p class="meta">Version web '+VER+'</p><p>Application de cours pour les stagiaires de la filière ESA : cours par chapitres, travaux pratiques, exercices et quiz corrigés des modules M201, M202, M209 et M210.</p><p><b>Formateur :</b> EL KHALIDI ISMAIL</p><div class="box warn"><p class="bt"><b>Sécurité</b></p><p>Les travaux pratiques se font à l’atelier, avec l’accord et sous la surveillance du formateur. La fiche technique du composant et le manuel de l’appareil utilisé font toujours foi.</p></div><p>Les réponses et les résultats restent sur cet appareil, dans ce navigateur, et ne sont pas envoyés. Le bouton « Documents à télécharger » ouvre le dossier Google Drive du formateur.</p><p><b>© 2026 ELKHALIDI. Tous droits réservés.</b> Toute reproduction ou diffusion sans l’accord de l’auteur est interdite.</p></div>');}
+function pApropos(){head('À propos');show('<div class="co"><img class="lga" src="logo-carre.svg" alt=""><h1>ELKHALIDI ESA</h1><p class="meta">Version web '+VER+'</p><p>Application de cours pour les stagiaires de la filière ESA : cours par chapitres, travaux pratiques, exercices et quiz corrigés.</p>'+YEARS.map(function(y){return'<p><b>'+y[1]+' :</b> '+MODS.filter(function(m){return m.a===y[0];}).map(function(m){return m.id+' '+m.name;}).join(', ')+'.</p>';}).join('')+'<p><b>Formateur :</b> EL KHALIDI ISMAIL</p><div class="box warn"><p class="bt"><b>Sécurité</b></p><p>Les travaux pratiques se font à l’atelier, avec l’accord et sous la surveillance du formateur. La fiche technique du composant et le manuel de l’appareil utilisé font toujours foi.</p></div><p>Les réponses et les résultats restent sur cet appareil, dans ce navigateur, et ne sont pas envoyés. Le bouton « Documents à télécharger » ouvre le dossier Google Drive du formateur.</p><p><b>© 2026 ELKHALIDI. Tous droits réservés.</b> Toute reproduction ou diffusion sans l’accord de l’auteur est interdite.</p></div>');}
 var IDX=null,LASTQ='';
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'");}
 function pRech(){head('Rechercher');show('<label class="lb" for="rq" style="margin-top:0">Mot ou expression</label><input type="text" id="rq" autocomplete="off" value="'+esc(LASTQ)+'"><div id="rr" style="margin-top:14px"></div>');
- var go=function(){LASTQ=$('rq').value;var q=norm(LASTQ.trim()),h='',n=0;if(q.length<2){$('rr').innerHTML='<p class="sm">Exemples : Karnaugh, thyristor, NE555, Pt100.</p>';return;}
+ var go=function(){LASTQ=$('rq').value;var q=norm(LASTQ.trim()),h='',n=0;if(q.length<2){$('rr').innerHTML='<p class="sm">Exemples : Thévenin, Karnaugh, thyristor, NE555, Pt100.</p>';return;}
   for(var i=0;i<IDX.length&&n<40;i++){var e=IDX[i],j=e.x.indexOf(q);if(j<0)continue;n++;var a=Math.max(0,j-45);h+='<button class="it" data-go="'+e.h+'"><span class="tx">'+e.m+' : '+esc(e.t)+'<small>…'+esc(e.o.slice(a,j))+'<mark>'+esc(e.o.slice(j,j+q.length))+'</mark>'+esc(e.o.slice(j+q.length,j+70))+'…</small></span></button>';}
   $('rr').innerHTML=n?'<div class="list">'+h+'</div>':'<p>Aucun résultat. Essayez un mot plus court ou sans accord.</p>';};
- var k=0;MODS.forEach(function(m){load(m.id,function(){if(++k<4)return;if(!IDX){IDX=[];MODS.forEach(function(m){var add=function(t,ht,go){var o=(t+'. '+ht.replace(/<\/(p|td|th|h2|h3|li|div)>/g,' ').replace(/<[^>]+>/g,'')).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').normalize('NFC');var x=norm(o);if(x.length!==o.length)o=x;IDX.push({m:m.id,h:go,t:t,o:o,x:x});};D[m.id].ch.forEach(function(c,i){add(c.title,c.html,'#/c/'+m.id+'/'+i+'/cours');});D[m.id].tp.forEach(function(t){add('TP n° '+t.k+', '+t.title,t.html,'#/tp/'+m.id+'/'+t.k);});});}
+ var k=0;MODS.forEach(function(m){load(m.id,function(){if(++k<MODS.length)return;if(!IDX){IDX=[];MODS.forEach(function(m){var add=function(t,ht,go){var o=(t+'. '+ht.replace(/<\/(p|td|th|h2|h3|li|div)>/g,' ').replace(/<[^>]+>/g,'')).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').normalize('NFC');var x=norm(o);if(x.length!==o.length)o=x;IDX.push({m:m.id,h:go,t:t,o:o,x:x});};D[m.id].ch.forEach(function(c,i){add(c.title,c.html,'#/c/'+m.id+'/'+i+'/cours');});D[m.id].tp.forEach(function(t){add('TP n° '+t.k+', '+t.title,t.html,'#/tp/'+m.id+'/'+t.k);});});}
   if($('rq')){$('rq').oninput=go;go();}});});}
 /* --- navigation --- */
 var DEP=0,REP=true;

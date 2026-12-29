@@ -8,7 +8,7 @@ function paint(){var e=document.getElementById('off');if(e)e.innerHTML=html();}
 function html(){if(!can)return'';var h='';
  if(st.done)h='<p><b class="good">Prête à fonctionner sans connexion.</b></p>';
  else if(st.err)h='<p><b>Copie hors connexion incomplète.</b> Elle reprendra à la prochaine ouverture avec Internet.</p>';
- else h='<p><b>Préparation de l’utilisation sans connexion</b></p>'+(st.n<10?'':'<span class="pg"><i style="width:'+Math.round(100*st.ok/st.n)+'%"></i></span>')+'<p class="sm">Environ 8 Mo, une seule fois. Gardez cette page ouverte.</p>';
+ else h='<p><b>Préparation de l’utilisation sans connexion</b></p>'+(st.n<10?'':'<span class="pg"><i style="width:'+Math.round(100*st.ok/st.n)+'%"></i></span>')+'<p class="sm">Environ 15 Mo, une seule fois. Gardez cette page ouverte.</p>';
  if(!alone){
   if(inst)h+='<button class="btn" data-web="inst">Installer l’application</button>';
   else if(ios)h+='<p class="sm">Pour installer l’application sur iPhone ou iPad : dans Safari, touchez Partager, puis « Sur l’écran d’accueil ». Ouvrez-la ensuite depuis son icône, afin de conserver vos réponses et vos résultats.</p>';

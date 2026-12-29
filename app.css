@@ -106,6 +106,7 @@ figure.sv svg{display:block;width:100%;max-width:440px;margin:0 auto;height:auto
 .sol table{font-size:.86rem}.sol th,.sol td{padding:6px 7px}.sol ul.l .m{min-width:30px}
 
 .hero .lg{display:block;width:148px;height:120px;margin:0 0 10px -8px}.lga{display:block;width:112px;height:112px;margin:4px 0 14px}
+.yr{font-size:1.2rem;margin-top:26px}.hero+.yr{margin-top:6px}
 
 /* --- version web --- */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
